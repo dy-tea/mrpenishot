@@ -295,9 +295,6 @@ fn main() {
 				&& !geometry.intersect(output.logical_geometry) {
 				continue
 			}
-			if output.logical_scale > scale {
-				scale = output.logical_scale
-			}
 			state.capture_output(output, include_cursor)
 		}
 	}
@@ -387,6 +384,17 @@ fn main() {
 
 	// opacity only needed if there are toplevels
 	fully_opaque := !state.captures.any(it.toplevel != none)
+
+	// compute scale from capture buffer dimensions vs logical geometry
+	for capture in state.captures {
+		if capture.buffer_width > 0 && capture.logical_geometry.width > 0 {
+			raw_w, raw_h = transform_output(capture.transform, int(capture.buffer_width), int(capture.buffer_height))
+			capture_scale := f64(raw_w) / f64(capture.logical_geometry.width)
+			if capture_scale > scale {
+				scale = capture_scale
+			}
+		}
+	}
 
 	// render image
 	image := render(&state, &geometry, scale, fully_opaque) or { panic(err) }
