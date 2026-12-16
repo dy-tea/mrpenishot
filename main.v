@@ -191,16 +191,15 @@ fn main() {
 		}
 	}
 
-	// roundtrip to receive wl_output events
-	conn.roundtrip() or { panic('wl_display_roundtrip failed') }
-
-	// add toplevel listener if available
 	if mut list := state.ext_foreign_toplevel_list_v1 {
 		list.set_listener(&ForeignToplevelListListener{
 			state: &state
 		}) or {}
 		conn.roundtrip() or { panic('wl_display_roundtrip failed') }
 	}
+
+	// roundtrip to receive wl_output events
+	conn.roundtrip() or { panic('wl_display_roundtrip failed') }
 
 	// check for state init
 	if state.shm == none {
